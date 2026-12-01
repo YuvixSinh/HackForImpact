@@ -1,3 +1,6 @@
+"use client";
+
+import { useActionState } from "react";
 import { REASON_LABELS } from "@/lib/policy/evaluate";
 import { formatPence, MODE_LABEL } from "./format";
 import type { ApprovalView, FormAction, OptionView } from "./types";
@@ -26,6 +29,9 @@ export function ApprovalCard({
   approveAction: FormAction;
   declineAction: FormAction;
 }) {
+  const [approveState, approveFormAction, approving] = useActionState(approveAction, undefined);
+  const [declineState, declineFormAction, declining] = useActionState(declineAction, undefined);
+  const state = approveState ?? declineState;
   const recommended = options.find((o) => o.id === approval.recommendedOptionId) ?? null;
   const alternatives = options.filter((o) => o.id !== recommended?.id);
   const describe = (o: OptionView) =>
@@ -49,33 +55,34 @@ export function ApprovalCard({
       </ul>
       <div className="mt-4 flex flex-col gap-2 sm:flex-row sm:flex-wrap">
         {recommended && (
-          <form action={approveAction}>
+          <form action={approveFormAction}>
             <Hidden name="approvalId" value={approval.id} />
             <Hidden name="shipmentId" value={shipmentId} />
             <Hidden name="selectedOptionId" value={recommended.id} />
-            <button type="submit" className={`${primary} w-full sm:w-auto`}>
-              Approve recommended
+            <button type="submit" disabled={approving || declining} className={`${primary} w-full disabled:opacity-60 sm:w-auto`}>
+              {approving ? "Approving…" : "Approve recommended"}
             </button>
           </form>
         )}
         {alternatives.map((alt) => (
-          <form key={alt.id} action={approveAction}>
+          <form key={alt.id} action={approveFormAction}>
             <Hidden name="approvalId" value={approval.id} />
             <Hidden name="shipmentId" value={shipmentId} />
             <Hidden name="selectedOptionId" value={alt.id} />
-            <button type="submit" className={`${secondary} w-full sm:w-auto`}>
+            <button type="submit" disabled={approving || declining} className={`${secondary} w-full disabled:opacity-60 sm:w-auto`}>
               Choose this alternative <span className="font-mono tabular-nums">({describe(alt)})</span>
             </button>
           </form>
         ))}
-        <form action={declineAction}>
+        <form action={declineFormAction}>
           <Hidden name="approvalId" value={approval.id} />
           <Hidden name="shipmentId" value={shipmentId} />
-          <button type="submit" className={`${secondary} w-full text-accent-bronze sm:w-auto`}>
-            Decline
+          <button type="submit" disabled={approving || declining} className={`${secondary} w-full text-accent-bronze disabled:opacity-60 sm:w-auto`}>
+            {declining ? "Declining…" : "Decline"}
           </button>
         </form>
       </div>
+      {state?.ok === false ? <p role="alert" className="mt-3 text-sm text-accent-bronze">{state.error}</p> : null}
     </section>
   );
 }

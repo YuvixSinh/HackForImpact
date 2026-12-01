@@ -6,6 +6,7 @@ import { AgentWorkflow } from "@/components/shipments/agent-workflow";
 import { ApprovalCard } from "@/components/shipments/approval-card";
 import { BookingCard } from "@/components/shipments/booking-card";
 import { formatDateTime, formatPence } from "@/components/shipments/format";
+import { ManualBookOption } from "@/components/shipments/manual-book-option";
 import { OptionsList } from "@/components/shipments/option-card";
 import { RecommendationPanel } from "@/components/shipments/recommendation-panel";
 import { RouteMap } from "@/components/tracking/route-map";
@@ -169,16 +170,7 @@ export default async function ShipmentPage({ params }: { params: Promise<{ id: s
             renderAction={
               canBookManually
                 ? (o) => (
-                    <form action={bookOptionAction}>
-                      <input type="hidden" name="shipmentId" value={shipment.id} />
-                      <input type="hidden" name="optionId" value={o.id} />
-                      <button
-                        type="submit"
-                        className="w-full rounded-lg border border-line px-4 py-2 text-sm font-medium text-ink hover:bg-surface-muted sm:w-auto"
-                      >
-                        Book this option
-                      </button>
-                    </form>
+                    <ManualBookOption shipmentId={shipment.id} optionId={o.id} action={bookOptionAction} />
                   )
                 : undefined
             }

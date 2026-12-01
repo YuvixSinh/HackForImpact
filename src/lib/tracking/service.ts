@@ -19,7 +19,7 @@ export type RematchOutcome =
   | { rematch: "booking_failed"; reason: string }
   | { rematch: "not_needed" };
 
-export type PostStatusResult = RematchOutcome & { event: TrackingEvent };
+export type PostStatusResult = RematchOutcome & { event: TrackingEvent; shipmentId: Id };
 
 export class TrackingTransitionError extends Error {
   constructor(message: string) {
@@ -111,7 +111,7 @@ export async function postStatus(
 
   const threatensDeadline =
     input.status === "delayed" && !!input.eta && Date.parse(input.eta) > Date.parse(shipment.deadlineAt);
-  if (input.status !== "cancelled" && !threatensDeadline) return { event, rematch: "not_needed" };
+  if (input.status !== "cancelled" && !threatensDeadline) return { event, shipmentId: shipment.id, rematch: "not_needed" };
 
   // Disruption: release the original booking's capacity and re-run Autopilot without that listing.
   const cancelled = await repos.bookings.cancel(providerCtx, booking.id);
@@ -121,6 +121,7 @@ export async function postStatus(
   const outcome = await runAutopilot(deps, shipperCtx, shipment.id, {
     excludeListingIds: [booking.capacityListingId],
   });
+  if (outcome.status === "compared") throw new TrackingTransitionError("Re-matching did not produce a booking decision.");
   const details = { shipmentId: shipment.id, disruptedBookingId: booking.id, trigger: input.status };
 
   if (outcome.status === "booked") {
@@ -131,7 +132,7 @@ export async function postStatus(
       entityId: outcome.bookingId,
       details,
     });
-    return { event, rematch: "rebooked", bookingId: outcome.bookingId };
+    return { event, shipmentId: shipment.id, rematch: "rebooked", bookingId: outcome.bookingId };
   }
   if (outcome.status === "booking_failed") {
     await repos.audit.record(shipperCtx, {
@@ -141,7 +142,7 @@ export async function postStatus(
       entityId: shipment.id,
       details: { ...details, reason: outcome.reason },
     });
-    return { event, rematch: "booking_failed", reason: outcome.reason };
+    return { event, shipmentId: shipment.id, rematch: "booking_failed", reason: outcome.reason };
   }
   await repos.audit.record(shipperCtx, {
     actorUserId: null,
@@ -150,5 +151,5 @@ export async function postStatus(
     entityId: outcome.approvalId,
     details: { ...details, reasons: outcome.reasons },
   });
-  return { event, rematch: "approval_required", approvalId: outcome.approvalId };
+  return { event, shipmentId: shipment.id, rematch: "approval_required", approvalId: outcome.approvalId };
 }

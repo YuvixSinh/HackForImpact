@@ -11,7 +11,7 @@ export function PolicyForm({ thresholds }: { thresholds: ApprovalThresholds }) {
   const errors = state?.errors ?? {};
   return (
     <form action={action} noValidate className="space-y-3">
-      <div className="grid grid-cols-3 gap-3">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
         <Field name="maxAutoPrice" label="Auto-book up to £" type="number" min="0" step="any" defaultValue={String(thresholds.maxAutoPricePence / 100)} error={errors.maxAutoPrice} />
         <Field name="declaredValueThreshold" label="Ask above value £" type="number" min="0" step="any" defaultValue={String(thresholds.declaredValueThresholdPence / 100)} error={errors.declaredValueThreshold} />
         <Field name="minDeadlineMarginHours" label="Min. spare hours" type="number" min="0" step="any" defaultValue={String(thresholds.minDeadlineMarginHours)} error={errors.minDeadlineMarginHours} />

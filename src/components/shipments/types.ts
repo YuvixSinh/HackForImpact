@@ -41,5 +41,7 @@ export type BookingView = {
   paymentStatus: PaymentStatus;
 };
 
-/** A Server Function bound to a <form>; the client only posts ids. */
-export type FormAction = (formData: FormData) => void | Promise<void>;
+export type SubmissionState = { ok: true; message: string } | { ok: false; error: string } | undefined;
+
+/** A Server Function bound to a stateful client form; the client only posts ids. */
+export type FormAction = (previous: SubmissionState, formData: FormData) => SubmissionState | Promise<SubmissionState>;

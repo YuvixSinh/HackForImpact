@@ -40,12 +40,13 @@ describe("shipment intake and Ship it", () => {
     booking = { book: vi.fn(async () => ({ ok: true as const, bookingId: "b-1" })) };
   });
 
-  it("stores a valid shipment as pending_match without running Autopilot when comparing manually", async () => {
+  it("creates ranked options without booking when comparing manually", async () => {
     const result = await submitShipment({ repos, booking, now: NOW }, shipper, form, "compare");
     expect(result.ok).toBe(true);
     if (!result.ok) return;
     expect((await repos.shipments.getById(shipper, result.shipmentId))?.status).toBe("pending_match");
-    expect(result.autopilot).toBeNull();
+    expect(result.autopilot?.status).toBe("compared");
+    expect(await repos.matches.listForShipment(shipper, result.shipmentId)).toHaveLength(1);
     expect(booking.book).not.toHaveBeenCalled();
   });
 

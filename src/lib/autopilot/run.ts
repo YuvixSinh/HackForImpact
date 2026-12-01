@@ -16,6 +16,7 @@ export interface BookingService {
 }
 
 export type AutopilotOutcome =
+  | { status: "compared"; match: MatchResult }
   | { status: "booked"; bookingId: Id; match: MatchResult; reasons: [] }
   | { status: "awaiting_approval" | "no_match"; approvalId: Id; match: MatchResult; reasons: ApprovalReason[] }
   | { status: "booking_failed"; reason: string; match: MatchResult; reasons: [] };
@@ -23,6 +24,8 @@ export type AutopilotOutcome =
 export type AutopilotOptions = {
   /** Listings to leave out of this run, e.g. the one a provider just cancelled (re-matching). */
   excludeListingIds?: readonly Id[];
+  /** Persist ranked options but leave every booking and approval decision to the shipper. */
+  manualComparison?: boolean;
 };
 
 /** Keeps only the persisted match-option fields (display-only details are recomputed on read). */
@@ -67,6 +70,15 @@ export async function runAutopilot(
     shipment.id,
     match.options.map(toStoredOption),
   );
+  if (options?.manualComparison) {
+    await repos.audit.record(ctx, {
+      actorUserId: null,
+      action: "shipment.compared",
+      entityType: "shipment",
+      entityId: shipment.id,
+    });
+    return { status: "compared", match };
+  }
   const decision = evaluatePolicy({ shipment, match, thresholds });
 
   if (decision.action === "auto_book") {

@@ -96,4 +96,34 @@ describe("approval flow", () => {
     expect(result).toMatchObject({ ok: true, status: "booked" });
     expect((await repos.capacity.getById(provider, listing.id))?.remainingCapacityKg).toBe(900);
   });
+
+  it("refuses a stale manual choice rather than creating an approval that cannot book", async () => {
+    const listing = await repos.capacity.create(provider, listingInput(now));
+    const shipment = await repos.shipments.create(shipper, shipmentInput(now, { urgency: "critical" }));
+    const [option] = await repos.matches.replaceForShipment(shipper, shipment.id, [
+      { capacityListingId: listing.id, totalPricePence: 5_000, arrivalAt: listing.arrivalAt, deadlineMarginHours: 56, co2Kg: 3, score: 1, rank: 1, isExactMatch: true, compromises: [] },
+    ]);
+    await repos.capacity.update(provider, listing.id, { origin: "Bristol" });
+
+    expect(await bookOptionManually(deps, shipper, { shipmentId: shipment.id, optionId: option.id })).toEqual({
+      ok: false,
+      reason: "listing_ineligible:wrong_route",
+    });
+    expect(await repos.approvals.listForShipment(shipper, shipment.id)).toEqual([]);
+  });
+
+  it("refuses a stale manual quote rather than creating an approval with the old price", async () => {
+    const listing = await repos.capacity.create(provider, listingInput(now));
+    const shipment = await repos.shipments.create(shipper, shipmentInput(now, { urgency: "critical" }));
+    const [option] = await repos.matches.replaceForShipment(shipper, shipment.id, [
+      { capacityListingId: listing.id, totalPricePence: 5_000, arrivalAt: listing.arrivalAt, deadlineMarginHours: 56, co2Kg: 3, score: 1, rank: 1, isExactMatch: true, compromises: [] },
+    ]);
+    await repos.capacity.update(provider, listing.id, { basePricePence: 7_000 });
+
+    expect(await bookOptionManually(deps, shipper, { shipmentId: shipment.id, optionId: option.id })).toEqual({
+      ok: false,
+      reason: "option_changed",
+    });
+    expect(await repos.approvals.listForShipment(shipper, shipment.id)).toEqual([]);
+  });
 });

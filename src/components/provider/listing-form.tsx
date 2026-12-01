@@ -80,14 +80,21 @@ export function ListingForm({ action, listing }: ListingFormProps) {
       <label htmlFor={id(name)} className="eyebrow block">
         {label}
       </label>
-      <select id={id(name)} name={name} defaultValue={values[name]} aria-invalid={errors[name] ? true : undefined} className={inputClass}>
+      <select
+        id={id(name)}
+        name={name}
+        defaultValue={values[name]}
+        aria-invalid={errors[name] ? true : undefined}
+        aria-describedby={errors[name] ? id(`${name}-error`) : undefined}
+        className={inputClass}
+      >
         {options.map(([value, text]) => (
           <option key={value} value={value}>
             {text}
           </option>
         ))}
       </select>
-      {errors[name] ? <p className="text-xs text-red-600 dark:text-red-400">{errors[name]}</p> : null}
+      {errors[name] ? <p id={id(`${name}-error`)} className="text-xs text-red-600 dark:text-red-400">{errors[name]}</p> : null}
     </div>
   );
 

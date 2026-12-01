@@ -80,6 +80,7 @@ export async function seedDemo({ repos, auth, booking, now }: SeedDeps): Promise
   for (const spec of buildDemoScenarios(now)) {
     const shipment = await repos.shipments.create(ctx, spec.shipment);
     const outcome = await runAutopilot({ repos, booking }, ctx, shipment.id);
+    if (outcome.status === "compared") throw new Error("Demo scenarios must run Autopilot, not manual comparison.");
     const listingId =
       outcome.status === "booked"
         ? ((await repos.bookings.getById(ctx, outcome.bookingId))?.capacityListingId ?? null)

@@ -43,6 +43,7 @@ describe("postStatus", () => {
     await postStatus({ repos, booking }, provider, { bookingId, status: "collected" });
     const result = await postStatus({ repos, booking }, provider, { bookingId, status: "in_transit", message: "On the M6" });
     expect(result).toMatchObject({ rematch: "not_needed", event: { status: "in_transit", message: "On the M6" } });
+    expect(result.shipmentId).toBe(shipmentId);
     expect((await repos.shipments.getById(shipper, shipmentId))?.status).toBe("in_transit");
     const audit = await repos.audit.listForAccount(shipper);
     expect(audit.map((a) => a.action)).toContain("tracking.in_transit");

@@ -115,4 +115,16 @@ describe("provider capacity listings", () => {
     expect(paused.ok && paused.listing.status).toBe("paused");
     expect((await repos.capacity.listAvailable(shipper)).map((l) => l.id)).not.toContain(created.listing.id);
   });
+
+  it("does not allow an edited item limit to exceed the listing's fixed total capacity", async () => {
+    const { repos } = getAppContext();
+    const created = await createListing(repos, provider, form({ origin: "Oxford", destination: "Bath", totalCapacityKg: "100", maxItemWeightKg: "80" }));
+    if (!created.ok) throw new Error(created.error);
+
+    const result = await updateListing(repos, provider, created.listing.id, form({ origin: "Oxford", destination: "Bath", totalCapacityKg: "100", maxItemWeightKg: "101" }));
+
+    expect(result.ok).toBe(false);
+    expect(!result.ok && result.fieldErrors?.maxItemWeightKg).toMatch(/cannot exceed total capacity/i);
+    expect((await repos.capacity.getById(provider, created.listing.id))?.maxItemWeightKg).toBe(80);
+  });
 });

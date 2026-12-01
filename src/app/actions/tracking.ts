@@ -58,6 +58,7 @@ export async function postTrackingStatusAction(
     });
     revalidatePath("/provider");
     revalidatePath("/shipper");
+    revalidatePath(`/shipper/shipments/${result.shipmentId}`);
     return { ok: true, message: REMATCH_MESSAGES[result.rematch] };
   } catch (error) {
     if (error instanceof TrackingTransitionError) return { ok: false, error: error.message };

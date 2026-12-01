@@ -11,8 +11,8 @@ export type SubmitResult =
   | { ok: false; errors: ShipmentErrors };
 
 /**
- * Server-side intake: validate → store as `pending_match` → on "Ship it", run Autopilot.
- * "compare" stores the shipment for manual comparison without booking anything.
+ * Server-side intake: validate → store as `pending_match` → generate ranked options.
+ * "compare" leaves every booking and approval decision to the shipper.
  */
 export async function submitShipment(
   deps: { repos: Repositories; booking: BookingService; now: Date },
@@ -30,6 +30,6 @@ export async function submitShipment(
     entityId: shipment.id,
     details: { intent, route: `${shipment.pickupLocation} → ${shipment.destinationLocation}` },
   });
-  const autopilot = intent === "ship_it" ? await runAutopilot(deps, ctx, shipment.id) : null;
+  const autopilot = await runAutopilot(deps, ctx, shipment.id, intent === "compare" ? { manualComparison: true } : undefined);
   return { ok: true, shipmentId: shipment.id, autopilot };
 }

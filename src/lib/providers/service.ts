@@ -33,9 +33,17 @@ export async function updateListing(
   id: Id,
   form: ListingFormInput,
 ): Promise<ListingMutationResult> {
-  if (!(await ownListing(repos, ctx, id))) return NOT_FOUND;
+  const existing = await ownListing(repos, ctx, id);
+  if (!existing) return NOT_FOUND;
   const parsed = parseListingPatchForm(form);
   if (!parsed.ok) return { ok: false, error: "Check the highlighted fields.", fieldErrors: parsed.fieldErrors };
+  if (parsed.value.maxItemWeightKg !== undefined && parsed.value.maxItemWeightKg > existing.totalCapacityKg) {
+    return {
+      ok: false,
+      error: "Check the highlighted fields.",
+      fieldErrors: { maxItemWeightKg: "Max item weight cannot exceed total capacity." },
+    };
+  }
   const listing = await repos.capacity.update(ctx, id, parsed.value);
   return listing ? { ok: true, listing } : NOT_FOUND;
 }
@@ -76,7 +84,7 @@ export async function loadProviderOverview(repos: Repositories, ctx: AccessConte
 }
 
 /** getById also returns other providers' active listings; edits must target the caller's own. */
-async function ownListing(repos: Repositories, ctx: AccessContext, id: Id): Promise<boolean> {
+async function ownListing(repos: Repositories, ctx: AccessContext, id: Id): Promise<CapacityListing | null> {
   const listing = await repos.capacity.getById(ctx, id);
-  return listing?.providerAccountId === ctx.accountId;
+  return listing?.providerAccountId === ctx.accountId ? listing : null;
 }

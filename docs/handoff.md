@@ -108,11 +108,14 @@ Three read-only reviewers (business logic, server/security, UI) plus a browser p
 - **Delay ETA:** it is parsed as UTC (`src/lib/tracking/eta.ts`) and the input is labelled "(UTC)".
 - **Late options:** they are never described as "0 hours late".
 - **Shipment page:** the Recommendation panel follows the approval's recommended option, and the page no longer nests a second `<main>`.
+- **Manual comparison:** "Compare options myself" now persists ranked options without booking, so a shipper can select one later under the normal policy checks.
+- **Stale options:** manual booking now rejects a listing that no longer qualifies or whose quoted price/timing changed, instead of creating an approval that cannot book.
+- **Listing edits:** max item weight cannot exceed the listing's fixed total capacity.
+- **Action feedback:** approval and manual-book failures are shown in the page, and provider tracking updates revalidate the affected shipper shipment page.
 
 **Added:** the interactive OpenStreetMap tracking map (from `demo/showcase-provider`), without the agent-workflow tile or showcase data.
 
 **Open: needs a planning decision or a larger change:**
-- Approving re-prices from the current listing without re-checking policy if the provider edited it meanwhile.
 - Re-matching after a disruption can pick a listing that already departed (no clock in eligibility).
 - Delivered bookings stay `confirmed`, and a delay's new ETA isn't stored on the booking.
 - A cancel leaves payment `authorised` with no simulated refund, so a rebook means two charges.
@@ -120,12 +123,9 @@ Three read-only reviewers (business logic, server/security, UI) plus a browser p
 - The demo reset route has no auth or CSRF check.
 - Approval expiry isn't enforced.
 - A double-click could create two pending manual-booking approvals.
-- The provider status post doesn't revalidate the shipment page.
 - The policy form loses rejected input.
 - Money formatting differs between shipper and provider pages.
-- Listing edits skip the max-item-weight check.
 - A missing emissions factor throws for all listings.
-- "Compare options myself" doesn't run matching.
 
 Not reproduced: in dev mode, the first form submit right after a server restart was sometimes ignored (the page was still compiling).
 

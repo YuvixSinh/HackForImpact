@@ -1,4 +1,4 @@
-import { cleanup, render, screen, within } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 import { ApprovalCard } from "@/components/shipments/approval-card";
 import { BookingCard } from "@/components/shipments/booking-card";
@@ -26,7 +26,7 @@ const option = (overrides: Partial<OptionView> = {}): OptionView => ({
   ...overrides,
 });
 
-const noop = async () => {};
+const noop = async () => undefined;
 
 describe("automatic booking", () => {
   const booking: BookingView = {
@@ -76,6 +76,20 @@ describe("approval required", () => {
     expect(alt.textContent).toContain("£30.00");
     expect((alt.closest("form")!.querySelector('[name="selectedOptionId"]') as HTMLInputElement).value).toBe("opt-2");
     expect(screen.getByRole("button", { name: /decline/i })).toBeTruthy();
+  });
+
+  it("shows a clear error when an approval cannot be booked", async () => {
+    render(
+      <ApprovalCard
+        approval={{ id: "ap-1", reasons: ["critical_shipment"], recommendedOptionId: "opt-1" }}
+        options={options}
+        shipmentId="s-1"
+        approveAction={async () => ({ ok: false, error: "This option is no longer available. Refresh and choose another option." })}
+        declineAction={noop}
+      />,
+    );
+    fireEvent.click(screen.getByRole("button", { name: /approve recommended/i }));
+    expect((await screen.findByRole("alert")).textContent).toMatch(/no longer available/i);
   });
 });
 
