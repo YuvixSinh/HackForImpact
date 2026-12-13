@@ -41,6 +41,13 @@ export function createMemoryCapacity(store: MemoryStore): CapacityRepository {
       return listing && visibleTo(ctx, listing) ? copy(listing) : null;
     },
 
+    async getPublicProviderName(_ctx, id) {
+      const listing = store.listings.get(id);
+      if (!listing || !isBookable(listing)) return null;
+      const provider = store.accounts.get(listing.providerAccountId);
+      return provider?.kind === "provider" ? provider.name : null;
+    },
+
     async listOwn(ctx) {
       return [...store.listings.values()].filter((l) => l.providerAccountId === ctx.accountId).map(copy);
     },

@@ -47,8 +47,16 @@ export async function loadShipmentView(
   ]);
   const ranked = [...stored].sort((a, b) => a.rank - b.rank).slice(0, MAX_OPTIONS);
   const listings = new Map<Id, CapacityListing | null>();
+  const providerNames = new Map<Id, string | null>();
   await Promise.all(
-    ranked.map(async (o) => listings.set(o.capacityListingId, await repos.capacity.getById(ctx, o.capacityListingId))),
+    ranked.map(async (o) => {
+      const [listing, providerName] = await Promise.all([
+        repos.capacity.getById(ctx, o.capacityListingId),
+        repos.capacity.getPublicProviderName(ctx, o.capacityListingId),
+      ]);
+      listings.set(o.capacityListingId, listing);
+      providerNames.set(o.capacityListingId, providerName);
+    }),
   );
 
   const options: OptionView[] = ranked.map((o) => {
@@ -58,6 +66,7 @@ export async function loadShipmentView(
       id: o.id,
       rank: o.rank,
       listingId: o.capacityListingId,
+      providerName: providerNames.get(o.capacityListingId) ?? null,
       mode: listing?.mode ?? null,
       departureAt: listing?.departureAt ?? null,
       arrivalAt: o.arrivalAt,

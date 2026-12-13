@@ -8,6 +8,8 @@ export type OptionView = {
   rank: number;
   /** The provider listing this option would book. */
   listingId: Id;
+  /** Provider's public display name while its listing remains bookable. */
+  providerName: string | null;
   /** Null when the listing is no longer visible (e.g. its capacity ran out). */
   mode: TransportMode | null;
   departureAt: IsoDateTime | null;

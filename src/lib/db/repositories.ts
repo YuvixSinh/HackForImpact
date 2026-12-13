@@ -36,6 +36,8 @@ export interface CapacityRepository {
   update(ctx: AccessContext, id: Id, patch: CapacityListingPatch): Promise<CapacityListing | null>;
   /** The provider's own listing, or any active listing with remaining capacity. */
   getById(ctx: AccessContext, id: Id): Promise<CapacityListing | null>;
+  /** The provider display name only, and only while the listing is publicly bookable. */
+  getPublicProviderName(ctx: AccessContext, id: Id): Promise<string | null>;
   listOwn(ctx: AccessContext): Promise<CapacityListing[]>;
   /** Controlled cross-account read used by matching: active listings with capacity left. */
   listAvailable(ctx: AccessContext): Promise<CapacityListing[]>;

@@ -6,7 +6,10 @@ import { createInMemoryRepositories } from "@/lib/db/memory";
 import { seedDemo, type DemoSeedSummary } from "@/lib/demo/seed";
 import type { AppContext } from "./app-context";
 
-const holder = globalThis as typeof globalThis & { __autoshipContext?: AppContext };
+const holder = globalThis as typeof globalThis & {
+  __autoshipContext?: AppContext;
+  __autoshipDemoCarriers?: DemoSeedSummary["carriers"];
+};
 
 // Mirrors app-context.ts: AUTH_SECRET when set, otherwise a per-process development secret.
 const devSecret = randomBytes(32).toString("hex");
@@ -24,6 +27,19 @@ export function isDemoResetAllowed(env: Record<string, string | undefined> = pro
   return env.NODE_ENV !== "production" || env.DEMO_RESET_ENABLED === "true";
 }
 
+/** The current process-local carrier inventory; empty until this process has been reset. */
+export function getDemoCarrierInventory() {
+  return (holder.__autoshipDemoCarriers ?? []).map(({ name, departureAt, arrivalAt, totalPricePence }) => ({
+    name,
+    mode: "road" as const,
+    origin: "London",
+    destination: "Manchester",
+    departureAt,
+    arrivalAt,
+    totalPricePence,
+  }));
+}
+
 /**
  * Replaces the process-wide in-memory context with a fresh one and seeds the scripted demo
  * provider capacity only. Existing sessions stop resolving because their users are gone. No
@@ -35,5 +51,6 @@ export async function resetDemoContext(now: Date = new Date()): Promise<DemoSeed
   const auth = createAuthService({ repos, users, secret: sessionSecret() });
   const summary = await seedDemo({ repos, now });
   holder.__autoshipContext = { repos, users, auth };
+  holder.__autoshipDemoCarriers = summary.carriers;
   return summary;
 }

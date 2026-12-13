@@ -1,7 +1,6 @@
 import { NextResponse } from "next/server";
-import { buildDemoListings } from "@/lib/demo/dataset";
 import { ok } from "@/lib/server/api-responses";
-import { isDemoResetAllowed, resetDemoContext } from "@/lib/server/demo-reset";
+import { getDemoCarrierInventory, isDemoResetAllowed, resetDemoContext } from "@/lib/server/demo-reset";
 import { SESSION_COOKIE, sessionCookieOptions } from "@/lib/server/session-cookie";
 
 export const dynamic = "force-dynamic";
@@ -20,13 +19,5 @@ export async function POST() {
 /** Read-only local carrier inventory; there are no seeded demo login credentials. */
 export async function GET() {
   if (process.env.NODE_ENV === "production") return disabled();
-  const carriers = buildDemoListings().map(({ name, input }) => ({
-    name,
-    mode: input.mode,
-    origin: input.origin,
-    destination: input.destination,
-    departureAt: input.departureAt,
-    arrivalAt: input.arrivalAt,
-  }));
-  return ok({ carriers });
+  return ok({ carriers: getDemoCarrierInventory() });
 }

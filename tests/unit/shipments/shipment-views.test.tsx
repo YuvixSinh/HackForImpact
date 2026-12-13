@@ -13,6 +13,7 @@ const option = (overrides: Partial<OptionView> = {}): OptionView => ({
   id: "opt-1",
   rank: 1,
   listingId: "listing-1",
+  providerName: null,
   mode: "road",
   departureAt: "2030-01-02T15:00:00.000Z",
   arrivalAt: "2030-01-03T01:00:00.000Z",
@@ -121,5 +122,19 @@ describe("no exact match", () => {
     expect(within(card).getByText("56 h to spare")).toBeTruthy();
     expect(within(card).getByText("100 kg of 1000 kg free")).toBeTruthy();
     expect(within(card).getByRole("button", { name: /book this option opt-1/i })).toBeTruthy();
+  });
+});
+
+describe("carrier identity", () => {
+  it("shows distinct carrier names on ranked transport options", () => {
+    const carriers = ["Meridian Road Freight", "Crown Road Services"];
+    const options = carriers.map((providerName, index) =>
+      ({ ...option({ id: `opt-${index + 1}`, rank: index + 1 }), providerName }) as OptionView,
+    );
+
+    render(<OptionsList options={options} />);
+
+    expect(screen.getByText("Meridian Road Freight")).toBeTruthy();
+    expect(screen.getByText("Crown Road Services")).toBeTruthy();
   });
 });

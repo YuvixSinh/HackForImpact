@@ -3,6 +3,14 @@ import { GET, POST } from "@/app/api/demo/reset/route";
 import { getAppContext } from "@/lib/server/app-context";
 
 describe("demo reset", () => {
+  it("reports live seeded inventory instead of a static carrier catalogue", async () => {
+    const response = await GET();
+    const body = await response.json();
+
+    expect(response.status).toBe(200);
+    expect(body.carriers).toHaveLength(0);
+  });
+
   it("clears old sign-ins and activity, returns ten carriers, and expires the session cookie", async () => {
     const response = await POST();
     const body = await response.json();

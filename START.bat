@@ -12,4 +12,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -Command ^
   "  Write-Host 'Starting AutoShip...';" ^
   "  for ($i = 0; $i -lt 90 -and -not (Test-AutoShip); $i++) { Start-Sleep 1 }" ^
   "}" ^
+  "$reset = Invoke-RestMethod -Uri \"http://localhost:$port/api/demo/reset\" -Method Post -TimeoutSec 20;" ^
+  "if (@($reset.carriers).Count -ne 10) { Write-Host 'Demo reset did not load all 10 carriers.'; pause; exit 1 };" ^
+  "Write-Host 'Demo data ready: 10 carriers.';" ^
   "Start-Process $url"

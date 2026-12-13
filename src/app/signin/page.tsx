@@ -3,8 +3,6 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { AuthCard } from "@/components/auth/auth-card";
 import { SignInForm } from "@/components/auth/sign-in-form";
-import { DemoAccess } from "@/components/demo/demo-access";
-import { isDemoResetAllowed } from "@/lib/server/demo-reset";
 import { dashboardPath } from "@/lib/auth/roles";
 import { getViewer } from "@/lib/server/session";
 
@@ -24,11 +22,6 @@ export default async function SignInPage() {
           </Link>
         </p>
       </AuthCard>
-      {isDemoResetAllowed() ? (
-        <div className="mx-auto w-full max-w-md">
-          <DemoAccess />
-        </div>
-      ) : null}
     </div>
   );
 }

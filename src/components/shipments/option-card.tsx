@@ -27,13 +27,16 @@ export function OptionCard({
       className={`glass rounded-xl border p-4 ${recommended ? "border-brand" : "border-line"}`}
     >
       <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <p className="font-medium text-ink">
-          <span className="font-mono tabular-nums text-ink-muted">#{option.rank}</span>{" "}
-          {option.mode ? MODE_LABEL[option.mode] : "Transport"}
-          {recommended && (
-            <span className="ml-2 rounded-full bg-brand px-2 py-0.5 text-xs text-brand-ink">Recommended</span>
-          )}
-        </p>
+        <div>
+          <p className="font-medium text-ink">
+            <span className="font-mono tabular-nums text-ink-muted">#{option.rank}</span>{" "}
+            {option.mode ? MODE_LABEL[option.mode] : "Transport"}
+            {recommended && (
+              <span className="ml-2 rounded-full bg-brand px-2 py-0.5 text-xs text-brand-ink">Recommended</span>
+            )}
+          </p>
+          {option.providerName && <p className="mt-1 text-sm font-medium text-brand-ink">{option.providerName}</p>}
+        </div>
         <p className="font-mono text-lg tabular-nums text-ink">{formatPence(option.totalPricePence)}</p>
       </div>
       <dl className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3">

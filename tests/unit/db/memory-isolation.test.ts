@@ -67,6 +67,18 @@ describe("in-memory account isolation", () => {
     expect(await repos.capacity.listOwn(otherProvider)).toEqual([]);
   });
 
+  it("exposes only the display name for a currently bookable public listing", async () => {
+    const active = await repos.capacity.create(provider, listingInput(NOW, { totalCapacityKg: 100 }));
+    const paused = await repos.capacity.create(provider, listingInput(NOW, { status: "paused" }));
+    expect(await repos.capacity.getPublicProviderName(a, active.id)).toBe("p");
+    expect(await repos.capacity.getPublicProviderName(a, paused.id)).toBeNull();
+
+    const shipment = await repos.shipments.create(a, shipmentInput(NOW));
+    const reservation = await repos.bookings.reserve(a, { shipmentId: shipment.id, listingId: active.id, ...reservationPricing });
+    expect(reservation.ok).toBe(true);
+    expect(await repos.capacity.getPublicProviderName(a, active.id)).toBeNull();
+  });
+
   it("keeps policies, matches, approvals, tracking, and audit per account", async () => {
     const shipment = await repos.shipments.create(a, shipmentInput(NOW));
     await repos.policies.save(a, { maxAutoPricePence: 5_000 });
