@@ -2,6 +2,24 @@
 
 Written 2026-11-21 by Claude Code at the end of the Milestone 2–5 build. Read this after `AGENTS.md`, `CLAUDE.md`, `docs/spec.md`, `docs/architecture.md`, and `docs/tasks.md`. `docs/tasks.md` remains the authoritative board; this file explains the current state, how to run and verify it, and what is left.
 
+## Idea Forge one-minute demo prep (2026-12-13)
+
+The recording path uses a seeded booking, so no form entry is needed on camera. The local dev server is running at [http://127.0.0.1:3100/signin](http://127.0.0.1:3100/signin), and the in-memory demo was reset successfully: 3 automatic bookings, 1 price approval, and 1 critical no-match scenario. Restarting the server clears the data; reset again from the sign-in page before recording. Reset signs everyone out.
+
+Sign in as `shipper@demo.autoship.test` with the demo-only password `autoship-demo-2030`. Start on the shipper dashboard, then open **Tableware to the Manchester showroom**.
+
+| Time | Show | Suggested narration |
+| --- | --- | --- |
+| 0–8 sec | Dashboard and carbon meter | “A small ceramics business needs to move fragile tableware from London to Manchester.” |
+| 8–18 sec | Open the seeded shipment and its request details | “The team gives AutoShip the shipment and delivery deadline once.” |
+| 18–34 sec | Let **Autopilot at work** replay its option ranking and policy decision | “Autopilot compares the seeded carrier options and finds spare capacity on a return leg. It checks fit, timing, and the spending limit.” |
+| 34–48 sec | Booking card and tracking timeline (show the map if tiles load) | “The eligible option is booked automatically, with a test payment receipt and shipment tracking.” |
+| 48–60 sec | CO₂ comparison and shipment summary | “The dashboard shows carbon saved against a dedicated vehicle. The shipment journey is handled in one workflow.” |
+
+For this reset, all three automatic bookings used the configured SolvaPay sandbox adapter. Their seeded prices total £137 (£35, £57, and £45). A future reset can debit those sandbox credits again; avoid resetting unless needed and check the sandbox balance first. The current recording state is already prepared. SolvaPay does not hold delivery escrow, tracking and carrier data are simulated, and map tiles require internet access.
+
+Verification on 2026-12-13: `npm.cmd test` passed (43 files, 245 tests), lint, typecheck, and production build passed. Live local checks returned `/signin` 200 and all five reset outcomes as expected. The browser automation surface could not reach the local host, so a fresh visual browser review was not completed.
+
 ## 1. State in one paragraph
 
 AutoShip runs end to end locally on in-memory repositories with a demo sign-in. The full shipper journey works: sign up → shipment intake → `Ship it` → matching → policy → automatic booking or approval/no-match → booking with simulated payment and receipt → provider status updates → disruption re-matching → feed and carbon meter. Providers manage capacity and see bookings. A resettable demo dataset covers every primary flow. The Supabase schema, RLS, and reservation RPCs are applied to the linked hosted project and verified, but **the app itself does not yet read or write Supabase** (see section 6).

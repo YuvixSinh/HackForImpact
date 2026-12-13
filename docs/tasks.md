@@ -83,3 +83,24 @@ Complete tasks in this order. Claude Code must read the linked specification and
   - Acceptance: Documented checks pass; all deferred integrations are clearly identified.
   - Verification: Documented lint, test, build, and demo smoke checks.
   - Done 2026-11-21 (Claude Code): lint, typecheck, `npm test` (213 tests), build, `db:verify` (6 tests), and `test:integration` (18 tests) pass. Browser pass on the running dev server, desktop and 375px, dark and light: Approve books with receipt; Decline removes the approval card; new Ship it auto-books; provider Collected saves; provider Cancel triggers automatic rebooking; no-match page renders; no horizontal overflow at 375px; theme persists across pages through `localStorage`. Secrets: `.env.local` is git-ignored, only `.env.example` is tracked, and no keys appear in tracked files or `.next/static`. Deferred integrations are listed in `docs/handoff.md` section 6.
+
+## Milestone 6: Market assessment
+
+- [x] **Assess Freightos, Shiply, AnyVan and AutoShip's market viability.** Prepare a source-linked competitor comparison covering selling points, customer groups, revenue models and recommended next steps for AutoShip.
+  - Acceptance: The report distinguishes documented facts from hypotheses, reflects the current prototype's limits, and includes a focused validation plan.
+  - Verification: Check official company product pages, terms and financial filings, plus UK government business statistics.
+  - Done 2026-12-11: Added [competitor assessment](research/competitor-assessment.md), using Freightos' 2025 SEC filing and results, official Shiply and AnyVan product/terms pages, Anyvan Ltd's Companies House accounts, and 2026 UK business population data. Recommendations focus on one repeat road-freight use case, a concierge pilot, and measured willingness to pay and contribution margin.
+
+## Milestone 7: Idea Forge demo video
+
+- [x] **Prepare the one-minute recording path and refresh demo verification.** Use existing seeded records to demonstrate one complete shipper journey without entering data while recording. Keep the three auto-booked shipments, price approval, and critical no-match case available after a reset; document sign-in, timing, narration, and mock-payment limitations.
+  - Acceptance: The reset returns the five expected outcomes; the recommended recording path fits one minute and reaches a booking receipt and tracking view; all local functional, lint, type, and build checks pass.
+  - Verification: `npm.cmd test`, `npm.cmd run lint`, `npm.cmd run typecheck`, `npm.cmd run build`, and a local `POST /api/demo/reset` check.
+  - Done 2026-12-13: Reset returned 5/5 expected outcomes (3 booked, 1 awaiting price approval, 1 no match); `/signin` returned 200 with the demo account displayed. Local checks pass (245 tests, lint, typecheck, build). See [handoff.md](handoff.md) for the timed script and sandbox note. No feature code was needed.
+
+## Milestone 8: Repository organization
+
+- [x] **Sort supporting research into a named folder.** Move loose market research into `docs/research/`, rename unclear filenames, and update repository links. Keep framework-required configuration, local/generated files, the one-click Windows launch scripts, learning guide, and presentation/promotion materials in their existing locations.
+  - Acceptance: Root-level files include only project entry points, required tool configuration/manifests, launch scripts, local/generated files, and the learning/presentation documents intentionally kept there; research documents are grouped; all moved content is preserved; README and docs indexes describe the layout; no stale paths remain.
+  - Verification: Inspect the root and categorized folder listings, search for stale paths, and confirm `git status` shows the expected moves without changing unrelated user work. Application tests are not applicable because no app code changes.
+  - Done 2026-12-13: Moved the market research and competitor assessment into `docs/research/`; kept `START.bat`, `STOP.bat`, the learning guide, and presentation/promotion documents in their existing locations. Updated the indexes and repository links; local links resolve and no stale research filenames remain. No application tests were run because application code did not change.

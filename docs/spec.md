@@ -66,6 +66,7 @@ The first release is a working prototype that demonstrates the full journey with
 4. **Manual booking:** A signed-in shipper can browse eligible options, inspect the key comparison data, select one, and complete the same policy and payment path as Autopilot.
 5. **Provider listing:** A signed-in provider can publish a capacity listing. A matching shipper can find it; a confirmed booking updates its remaining capacity and provider booking list.
 6. **Disruption:** When a provider marks a booking delayed or cancelled, AutoShip posts an update, reruns matching, and either rebooks under policy or asks for approval.
+7. **One-minute demo:** After resetting the scripted demo, a presenter can show a seeded shipment from its request and ranked options through an automatic booking, test payment receipt, tracking, and carbon summary without entering shipment data during the recording. Reset produces three automatic bookings, one price approval, and one critical no-match case, with dates relative to reset time.
 
 ## 4. Product data and rules
 
@@ -105,3 +106,10 @@ Organisations/accounts, users, locations, shipments, provider capacity listings/
 ## 7. Deferred work
 
 CSV/Excel and Google Sheets import, email and API intake, live maps and telematics, real routing, provider licence verification, customs documentation, insurance, recurring/dynamic pricing, real email notifications, external freight exchanges, production SolvaPay payments, and delivery escrow/marketplace settlement.
+
+## 8. Repository organization
+
+- Keep framework-required configuration, package manifests, agent entry points, and the main README at the repository root.
+- Keep product and engineering context under `docs/`; group supporting research in `docs/research/`. Keep the learning guide and presentation/promotion materials in their existing locations.
+- Keep the one-click Windows launch and stop scripts in the repository root for easy access; group other platform-specific helper scripts under `scripts/<platform>/`.
+- Keep local environment files and generated tool output in their required locations, excluded from version control.

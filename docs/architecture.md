@@ -98,3 +98,11 @@ The provider posts a delayed or cancelled tracking event. The server updates ETA
 - Real payment, carrier, and personal data are not appropriate for demo credentials. Keep them behind adapters and use only sandbox/mock data.
 - Multi-leg routing is supported in the data/model design; the first matching implementation may use a single seeded listing per option while retaining a route-leg extension point.
 - The no-match and approval states are product outcomes, not errors, and must be demonstrated deliberately with seeded scenarios.
+
+## Repository organization
+
+- The repository root contains framework-required entry points, package manifests, and tool configuration.
+- Application code, database migrations, and tests are grouped under `src/`, `supabase/`, and `tests/`.
+- Supporting market and product research is grouped under `docs/research/`; authoritative project context remains directly under `docs/`. The learning guide and presentation/promotion materials remain at their existing locations.
+- `START.bat` and `STOP.bat` stay in the root for one-click Windows access.
+- Local environment files and generated Next.js/TypeScript files stay in their required locations and are ignored by Git.

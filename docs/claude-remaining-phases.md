@@ -40,3 +40,7 @@ Create the Milestone 5 dataset: one shipper, two providers, six listings across 
 ## 8. Final validation and handoff
 
 Review every acceptance criterion in `docs/spec.md` and `docs/tasks.md`. Run `npm run lint`, `npm run typecheck`, `npm test`, `npm run db:verify`, `npm run test:integration`, and `npm run build` when the hosted environment is available. Check the complete demo journey, responsive layout, account isolation, and secret handling. Update README and architecture with actual results and known mock limitations. Report completed tasks, failed/skipped checks, and the fastest next action.
+
+## 9. One-minute Idea Forge recording prep
+
+Use the existing seeded shipment “Tableware to the Manchester showroom” to show request details, Autopilot ranking and decision, booking receipt, tracking, and carbon savings. No shipment entry is needed during the recording. Verify the local reset returns three automatic bookings, one price approval, and one critical no-match case; refresh the timed script and handoff with the exact checks run. Do not trigger repeated resets when SolvaPay sandbox credentials are configured, because each reset can debit the three seeded bookings. Add a focused test first only if implementation changes are needed to meet the recording path.
