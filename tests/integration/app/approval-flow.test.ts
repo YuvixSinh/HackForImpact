@@ -51,6 +51,19 @@ describe("approval flow", () => {
     expect(await loadShipmentView(repos, provider, shipment.id)).toBeNull();
   });
 
+  it("shows all ten matched listings in the shipment view", async () => {
+    for (let index = 0; index < 10; index += 1) {
+      await repos.capacity.create(provider, listingInput(now, { basePricePence: 1_000 + index * 100 }));
+    }
+    const shipment = await repos.shipments.create(shipper, shipmentInput(now, { urgency: "critical" }));
+    const outcome = await runAutopilot(deps as Required<typeof deps>, shipper, shipment.id);
+    expect(outcome.status).toBe("awaiting_approval");
+
+    const view = await loadShipmentView(repos, shipper, shipment.id);
+    expect(view?.options).toHaveLength(10);
+    expect(view?.options.map((option) => option.rank)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
+  });
+
   it("approving an alternative books that alternative", async () => {
     const { shipment, approvalId, cheap, dear, alternative } = await awaitingApproval();
     const result = await decideApproval(deps, shipper, { approvalId, decision: "approved", selectedOptionId: alternative.id });

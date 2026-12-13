@@ -12,8 +12,8 @@ const dateTime = new Intl.DateTimeFormat("en-GB", {
   timeZone: "UTC",
 });
 
-/** Deterministic (UTC) so server and client renders match. */
-export const formatDateTime = (iso: string) => `${dateTime.format(new Date(iso))} UTC`;
+/** Deterministic GMT (UTC+00:00) so server and client renders match. */
+export const formatDateTime = (iso: string) => `${dateTime.format(new Date(iso))} GMT`;
 
 export function formatMargin(hours: number): string {
   const h = Math.round(hours);

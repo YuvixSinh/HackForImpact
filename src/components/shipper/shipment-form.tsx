@@ -42,6 +42,7 @@ export function ShipmentForm() {
   return (
     <form
       action={action}
+      autoComplete="off"
       noValidate
       onSubmit={(e) => {
         const found = clientErrors(e.currentTarget);
@@ -53,10 +54,10 @@ export function ShipmentForm() {
       <FormError message={local ? "Check the highlighted fields." : state?.message} />
       <Field name="description" label="Item description" defaultValue={v.description} error={errors.description} placeholder="e.g. 2 pallets of boxed ceramics" />
       <div className="grid gap-3 sm:grid-cols-2">
-        <Field name="pickupLocation" label="Pickup" defaultValue={v.pickupLocation} error={errors.pickupLocation} placeholder="London" />
-        <Field name="destinationLocation" label="Destination" defaultValue={v.destinationLocation} error={errors.destinationLocation} placeholder="Manchester" />
-        <Field name="readyAt" label="Ready from (UTC)" type="datetime-local" defaultValue={v.readyAt} error={errors.readyAt} />
-        <Field name="deadlineAt" label="Deliver by (UTC)" type="datetime-local" defaultValue={v.deadlineAt} error={errors.deadlineAt} />
+        <Field name="pickupLocation" label="Pickup" defaultValue={v.pickupLocation} error={errors.pickupLocation} placeholder="London" autoComplete="off" />
+        <Field name="destinationLocation" label="Destination" defaultValue={v.destinationLocation} error={errors.destinationLocation} placeholder="Manchester" autoComplete="off" />
+        <Field name="readyAt" label="Ready from (GMT)" type="datetime-local" defaultValue={v.readyAt} error={errors.readyAt} />
+        <Field name="deadlineAt" label="Deliver by (GMT)" type="datetime-local" defaultValue={v.deadlineAt} error={errors.deadlineAt} />
       </div>
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
         <Field name="length" label="Length cm" type="number" min="0" step="any" defaultValue={v.length} error={errors.length} />

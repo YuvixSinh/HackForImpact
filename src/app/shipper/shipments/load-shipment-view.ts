@@ -8,7 +8,7 @@ import type { Shipment } from "@/lib/domain/shipment";
 import type { TrackingEvent } from "@/lib/domain/tracking";
 import { estimateOption } from "@/lib/matching/estimate";
 import { explain } from "@/lib/matching/explain";
-import type { MatchCandidate } from "@/lib/matching/match";
+import { MAX_OPTIONS, type MatchCandidate } from "@/lib/matching/match";
 
 export type ShipmentPageView = {
   shipment: Shipment;
@@ -45,7 +45,7 @@ export async function loadShipmentView(
     repos.emissions.listFactors(),
     repos.policies.get(ctx),
   ]);
-  const ranked = [...stored].sort((a, b) => a.rank - b.rank).slice(0, 3);
+  const ranked = [...stored].sort((a, b) => a.rank - b.rank).slice(0, MAX_OPTIONS);
   const listings = new Map<Id, CapacityListing | null>();
   await Promise.all(
     ranked.map(async (o) => listings.set(o.capacityListingId, await repos.capacity.getById(ctx, o.capacityListingId))),

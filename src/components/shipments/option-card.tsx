@@ -63,7 +63,7 @@ export function OptionCard({
   );
 }
 
-/** Ranked options (up to three). `renderAction` adds e.g. a manual "Book this option" form. */
+/** Ranked options (up to ten). `renderAction` adds e.g. a manual "Book this option" form. */
 export function OptionsList({
   options,
   recommendedId,

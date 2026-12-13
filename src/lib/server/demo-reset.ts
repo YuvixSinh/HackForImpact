@@ -2,10 +2,8 @@ import "server-only";
 import { randomBytes } from "node:crypto";
 import { createDemoUserStore } from "@/lib/auth/demo-users";
 import { createAuthService } from "@/lib/auth/service";
-import { createBookingService } from "@/lib/bookings/service";
 import { createInMemoryRepositories } from "@/lib/db/memory";
 import { seedDemo, type DemoSeedSummary } from "@/lib/demo/seed";
-import { createTestingPaymentAdapter } from "@/lib/payments/testing-adapter";
 import type { AppContext } from "./app-context";
 
 const holder = globalThis as typeof globalThis & { __autoshipContext?: AppContext };
@@ -28,15 +26,14 @@ export function isDemoResetAllowed(env: Record<string, string | undefined> = pro
 
 /**
  * Replaces the process-wide in-memory context with a fresh one and seeds the scripted demo
- * data (times relative to now). Existing sessions stop resolving because their users are gone.
- * Seed bookings always use the deterministic testing payment adapter, never a live provider.
+ * provider capacity only. Existing sessions stop resolving because their users are gone. No
+ * booking or payment services are created during reset.
  */
 export async function resetDemoContext(now: Date = new Date()): Promise<DemoSeedSummary> {
   const repos = createInMemoryRepositories();
   const users = createDemoUserStore();
   const auth = createAuthService({ repos, users, secret: sessionSecret() });
-  const booking = createBookingService({ repos, payments: createTestingPaymentAdapter() });
-  const summary = await seedDemo({ repos, users, auth, booking, now });
+  const summary = await seedDemo({ repos, now });
   holder.__autoshipContext = { repos, users, auth };
   return summary;
 }

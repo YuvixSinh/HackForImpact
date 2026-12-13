@@ -19,7 +19,7 @@ function reader(input: ListingFormInput) {
 }
 
 /**
- * `datetime-local` values carry no zone; they are read as UTC so the server's own time zone
+ * `datetime-local` values carry no zone; they are read as GMT (UTC+00:00) so the server's own time zone
  * never shifts a provider's schedule. Values that already include a zone are respected.
  */
 function parseDateTime(value: string): string | null {

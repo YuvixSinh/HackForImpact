@@ -55,10 +55,10 @@ function TimelineItem(props: { status: TrackingStatus; label: string; time: stri
             {props.label}
             {alert ? <span className="sr-only"> (attention)</span> : null}
           </p>
-          <time className="text-xs text-ink-muted">{props.time} UTC</time>
+          <time className="text-xs text-ink-muted">{props.time} GMT</time>
         </div>
         {props.message ? <p className="mt-0.5 text-sm text-ink-muted">{props.message}</p> : null}
-        {props.eta ? <p className="mt-0.5 text-xs font-medium text-ink">New ETA: {props.eta} UTC</p> : null}
+        {props.eta ? <p className="mt-0.5 text-xs font-medium text-ink">New ETA: {props.eta} GMT</p> : null}
       </div>
     </li>
   );

@@ -7,7 +7,7 @@ import { estimateOption } from "./estimate";
 import { compromiseFor, explain } from "./explain";
 import { scoreEstimates } from "./score";
 
-export const MAX_OPTIONS = 3;
+export const MAX_OPTIONS = 10;
 
 /** A ranked option plus the details booking and display need. */
 export type MatchCandidate = NewMatchOption & {
@@ -19,7 +19,7 @@ export type MatchCandidate = NewMatchOption & {
 export type MatchResult = {
   /** True when at least one listing meets every hard requirement. */
   isExactMatch: boolean;
-  /** Up to three exact matches, or up to three closest alternatives when there are none. */
+  /** Up to ten exact matches, or up to ten closest alternatives when there are none. */
   options: MatchCandidate[];
   explanation: string;
 };

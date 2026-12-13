@@ -15,7 +15,7 @@ export type ApprovalStatus = "pending" | "approved" | "declined" | "expired";
 export type NewApprovalRequest = {
   shipmentId: Id;
   reasons: ApprovalReason[];
-  /** The options offered (up to three ranked alternatives). */
+  /** The options offered (up to ten ranked alternatives). */
   optionIds: Id[];
   recommendedOptionId: Id | null;
   expiresAt?: IsoDateTime | null;

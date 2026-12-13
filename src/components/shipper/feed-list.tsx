@@ -21,7 +21,7 @@ export function FeedList({ items }: { items: FeedItem[] }) {
           <div className="min-w-0">
             <p className="text-sm font-medium text-ink">{item.title}</p>
             {item.body ? <p className="text-sm text-ink-muted">{item.body}</p> : null}
-            <p className="font-mono text-[11px] tabular-nums text-ink-muted">{time(item.at)} UTC</p>
+            <p className="font-mono text-[11px] tabular-nums text-ink-muted">{time(item.at)} GMT</p>
           </div>
         </li>
       ))}

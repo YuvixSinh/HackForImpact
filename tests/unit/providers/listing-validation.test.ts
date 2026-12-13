@@ -51,6 +51,15 @@ describe("parseListingForm", () => {
     });
   });
 
+  it("interprets the requested carrier schedule in GMT", () => {
+    const result = parseListingForm(withField({ departureAt: "2026-12-13T17:00", arrivalAt: "2026-12-13T20:00" }));
+    expect(result.ok).toBe(true);
+    if (result.ok) {
+      expect(result.value.departureAt).toBe("2026-12-13T17:00:00.000Z");
+      expect(result.value.arrivalAt).toBe("2026-12-13T20:00:00.000Z");
+    }
+  });
+
   it("accepts FormData", () => {
     const form = new FormData();
     for (const [key, value] of Object.entries(valid)) if (value !== undefined) form.set(key, value);

@@ -29,12 +29,29 @@ describe("matching and ranking", () => {
   const all = [cheap, fast, green, mid];
   const ids = (result: ReturnType<typeof matchShipment>) => result.options.map((o) => o.capacityListingId);
 
-  it("returns at most three exact matches, ranked 1–3", () => {
+  it("returns every exact match up to ten, ranked in order", () => {
     const result = matchShipment(shipment(), all, FACTORS);
     expect(result.isExactMatch).toBe(true);
-    expect(result.options).toHaveLength(3);
-    expect(result.options.map((o) => o.rank)).toEqual([1, 2, 3]);
+    expect(result.options).toHaveLength(4);
+    expect(result.options.map((o) => o.rank)).toEqual([1, 2, 3, 4]);
     expect(result.options.every((o) => o.isExactMatch && o.compromises.length === 0)).toBe(true);
+  });
+
+  it("shows all ten eligible carrier listings for the demo", () => {
+    const tenCarriers = Array.from({ length: 10 }, (_, index) =>
+      listing({
+        id: `carrier-${index + 1}`,
+        basePricePence: 1_000 + index * 100,
+        departureAt: hoursFromNow(24 + index),
+        arrivalAt: hoursFromNow(32 + index),
+      }),
+    );
+    const result = matchShipment(shipment(), tenCarriers, FACTORS);
+
+    expect(result.isExactMatch).toBe(true);
+    expect(result.options).toHaveLength(10);
+    expect(result.options.map((option) => option.rank)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
+    expect(new Set(result.options.map((option) => option.capacityListingId)).size).toBe(10);
   });
 
   it("puts the cheapest first when optimising for price", () => {

@@ -121,8 +121,8 @@ export function ListingForm({ action, listing }: ListingFormProps) {
         {field("destination", "Destination", { required: true, autoComplete: "off" })}
       </div>
       <div className="grid gap-3 sm:grid-cols-2">
-        {field("departureAt", "Departure (UTC)", { type: "datetime-local", required: true })}
-        {field("arrivalAt", "Arrival (UTC)", { type: "datetime-local", required: true })}
+        {field("departureAt", "Departure (GMT)", { type: "datetime-local", required: true })}
+        {field("arrivalAt", "Arrival (GMT)", { type: "datetime-local", required: true })}
       </div>
       <div className="grid gap-3 sm:grid-cols-2">
         {select("recurrence", "Schedule", [

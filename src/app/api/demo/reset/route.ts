@@ -1,25 +1,32 @@
 import { NextResponse } from "next/server";
-import { DEMO_ACCOUNTS } from "@/lib/demo/dataset";
-import { DEMO_PASSWORD } from "@/lib/demo/seed";
+import { buildDemoListings } from "@/lib/demo/dataset";
 import { ok } from "@/lib/server/api-responses";
 import { isDemoResetAllowed, resetDemoContext } from "@/lib/server/demo-reset";
+import { SESSION_COOKIE, sessionCookieOptions } from "@/lib/server/session-cookie";
 
 export const dynamic = "force-dynamic";
 
 const disabled = () => NextResponse.json({ error: "demo_reset_disabled" }, { status: 404, headers: { "Cache-Control": "no-store" } });
 
-/** Replaces all in-memory data with the scripted demo dataset and returns what happened. */
+/** Clears old in-memory users and activity, then seeds mock carriers without signing users in. */
 export async function POST() {
   if (!isDemoResetAllowed()) return disabled();
   const summary = await resetDemoContext();
-  return ok({ ...summary, password: DEMO_PASSWORD });
+  const response = ok(summary);
+  response.cookies.set(SESSION_COOKIE, "", { ...sessionCookieOptions, maxAge: 0 });
+  return response;
 }
 
-/** Demo credentials for local development only (the password is demo-only and published). */
+/** Read-only local carrier inventory; there are no seeded demo login credentials. */
 export async function GET() {
   if (process.env.NODE_ENV === "production") return disabled();
-  return ok({
-    accounts: Object.values(DEMO_ACCOUNTS).map(({ email, accountName, role }) => ({ email, accountName, role })),
-    password: DEMO_PASSWORD,
-  });
+  const carriers = buildDemoListings().map(({ name, input }) => ({
+    name,
+    mode: input.mode,
+    origin: input.origin,
+    destination: input.destination,
+    departureAt: input.departureAt,
+    arrivalAt: input.arrivalAt,
+  }));
+  return ok({ carriers });
 }

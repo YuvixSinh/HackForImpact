@@ -38,7 +38,7 @@ function positive(value: string, label: string): number | string {
   return n;
 }
 
-/** datetime-local values carry no zone; AutoShip treats them as UTC. Full ISO strings are accepted too. */
+/** datetime-local values carry no zone; AutoShip treats them as GMT (UTC+00:00). Full ISO strings are accepted too. */
 function instant(value: string, label: string): Date | string {
   if (value.trim() === "") return `Enter the ${label}.`;
   const date = new Date(/[zZ]|[+-]\d\d:\d\d$/.test(value) ? value : `${value}Z`);

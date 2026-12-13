@@ -15,10 +15,9 @@ export function ResetDemoButton({ className }: { className?: string }) {
     try {
       const response = await fetch("/api/demo/reset", { method: "POST" });
       if (!response.ok) throw new Error(response.status === 404 ? "Demo reset is turned off here." : "Reset failed.");
-      const body = (await response.json()) as { scenarios?: { asExpected: boolean }[] };
-      const total = body.scenarios?.length ?? 0;
-      const good = body.scenarios?.filter((s) => s.asExpected).length ?? 0;
-      setState({ kind: "done", message: `Demo data reset (${good}/${total} scenarios as scripted). Sign in again to continue.` });
+      const body = (await response.json()) as { carriers?: unknown[] };
+      const total = body.carriers?.length ?? 0;
+      setState({ kind: "done", message: `Demo data reset (${total} mock carriers loaded). Create a fresh shipper account to continue.` });
       router.refresh();
     } catch (error) {
       setState({ kind: "error", message: error instanceof Error ? error.message : "Reset failed." });

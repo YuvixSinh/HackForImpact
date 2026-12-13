@@ -2,7 +2,7 @@
 const control =
   "w-full rounded-lg border border-line bg-background/60 px-3 py-2 text-sm text-ink outline-none transition-[border-color,box-shadow] duration-200 focus:border-brand focus:ring-4 focus:ring-brand/15 aria-[invalid=true]:border-red-500";
 
-type Base = { name: string; label: string; error?: string; defaultValue?: string; className?: string };
+type Base = { name: string; label: string; error?: string; defaultValue?: string; className?: string; autoComplete?: string };
 
 function Wrapper({ name, label, error, className, children }: Base & { children: React.ReactNode }) {
   return (
@@ -21,7 +21,7 @@ function Wrapper({ name, label, error, className, children }: Base & { children:
 }
 
 export function Field(props: Base & { type?: string; step?: string; min?: string; placeholder?: string }) {
-  const { name, error, defaultValue, type = "text", step, min, placeholder } = props;
+  const { name, error, defaultValue, type = "text", step, min, placeholder, autoComplete } = props;
   return (
     <Wrapper {...props}>
       <input
@@ -30,6 +30,7 @@ export function Field(props: Base & { type?: string; step?: string; min?: string
         type={type}
         step={step}
         min={min}
+        autoComplete={autoComplete}
         placeholder={placeholder}
         defaultValue={defaultValue}
         aria-invalid={error ? true : undefined}

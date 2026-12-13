@@ -1,5 +1,5 @@
 /**
- * Parses the provider's "new ETA" input. A zone-less `datetime-local` value is read as UTC, like
+ * Parses the provider's "new ETA" input. A zone-less `datetime-local` value is read as GMT (UTC+00:00), like
  * every other AutoShip form, so the result does not depend on the server's time zone.
  */
 export function parseTrackingEta(raw: string): string | null {

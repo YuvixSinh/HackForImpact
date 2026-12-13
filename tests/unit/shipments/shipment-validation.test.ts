@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { parseShipmentForm, type ShipmentForm } from "@/lib/shipments/validation";
 
-const NOW = new Date("2030-01-01T09:00:00.000Z");
+const NOW = new Date("2026-12-13T10:00:00.000Z");
 
 const valid: ShipmentForm = {
   description: "Two pallets of boxed ceramics",
@@ -15,15 +15,15 @@ const valid: ShipmentForm = {
   dangerousGoods: "",
   pickupLocation: "London",
   destinationLocation: "Manchester",
-  readyAt: "2030-01-02T09:00",
-  deadlineAt: "2030-01-05T09:00",
+  readyAt: "2026-12-13T16:00",
+  deadlineAt: "2026-12-25T12:00",
   budget: "200",
   urgency: "standard",
   optimisation: "balanced",
 };
 
 describe("shipment intake validation", () => {
-  it("parses a complete form into a new shipment (money in pence, times as UTC ISO)", () => {
+  it("parses a complete form into a new shipment with GMT entry values", () => {
     const result = parseShipmentForm(valid, NOW);
     expect(result).toEqual({
       ok: true,
@@ -37,8 +37,8 @@ describe("shipment intake validation", () => {
         dangerousGoods: false,
         pickupLocation: "London",
         destinationLocation: "Manchester",
-        readyAt: "2030-01-02T09:00:00.000Z",
-        deadlineAt: "2030-01-05T09:00:00.000Z",
+        readyAt: "2026-12-13T16:00:00.000Z",
+        deadlineAt: "2026-12-25T12:00:00.000Z",
         budgetPence: 20_000,
         urgency: "standard",
         optimisation: "balanced",
@@ -85,9 +85,9 @@ describe("shipment intake validation", () => {
   });
 
   it("requires future dates and a deadline after the ready time", () => {
-    const past = parseShipmentForm({ ...valid, readyAt: "2029-12-31T09:00" }, NOW);
+    const past = parseShipmentForm({ ...valid, readyAt: "2026-12-13T09:00" }, NOW);
     expect(!past.ok && past.errors.readyAt).toMatch(/future/);
-    const backwards = parseShipmentForm({ ...valid, deadlineAt: "2030-01-02T08:00" }, NOW);
+    const backwards = parseShipmentForm({ ...valid, deadlineAt: "2026-12-13T15:00" }, NOW);
     expect(!backwards.ok && backwards.errors.deadlineAt).toMatch(/after/);
   });
 
